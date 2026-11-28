@@ -132,6 +132,14 @@ def consultar_resenas_pasajero(documento: str):
 
 @app.post("/resenas")
 def crear_resena(datos: NuevaResena):
+    comentario = datos.comentario.strip()
+
+    if not comentario:
+        raise HTTPException(
+            status_code=422,
+            detail="Escribe un comentario para publicar la reseña"
+        )
+
     recorrido = db["recorridos_completados"].find_one(
         {
             "id_viaje": datos.id_viaje,
@@ -174,7 +182,7 @@ def crear_resena(datos: NuevaResena):
         "pasajero": pasajero,
         "zona_origen": recorrido["zona_origen"],
         "calificacion": datos.calificacion,
-        "comentario": datos.comentario,
+        "comentario": comentario,
         "estado": "PUBLICADA",
         "utilidad": 0
     }

@@ -1,10 +1,46 @@
-from fastapi import FastAPI
-from api.main import consultar_resenas_conductor
+import os
+from secrets import compare_digest
+
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import APIKeyHeader
+
+from api.main import consultar_resenas_conductor, crear_resena
 
 app = FastAPI()
+
+cabecera_clave_apex = APIKeyHeader(name="X-APEX-Key", auto_error=False)
+
+
+def verificar_clave_apex(
+    clave_recibida: str | None = Depends(cabecera_clave_apex),
+):
+    clave_configurada = os.getenv("APEX_API_KEY")
+
+    if not clave_configurada:
+        raise HTTPException(
+            status_code=503,
+            detail="La publicación de reseñas no está configurada",
+        )
+
+    if not clave_recibida or not compare_digest(
+        clave_recibida.encode("utf-8"),
+        clave_configurada.encode("utf-8"),
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Clave de API ausente o incorrecta",
+        )
+
 
 app.add_api_route(
     "/conductores/{documento}/resenas",
     consultar_resenas_conductor,
     methods=["GET"],
+)
+
+app.add_api_route(
+    "/resenas",
+    crear_resena,
+    methods=["POST"],
+    dependencies=[Depends(verificar_clave_apex)],
 )
