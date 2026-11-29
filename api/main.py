@@ -120,20 +120,16 @@ def consultar_resenas_conductor(
 @app.get("/pasajeros/{documento}/resenas")
 def consultar_resenas_pasajero(documento: str):
     resenas = db["resenas_conductores"].find(
+        {"pasajero.documento": documento},
         {
-            "pasajero.documento": documento
-        },
-        {
-            {
-    "_id": 0,
-    "id_viaje": 1,
-    "conductor.nombre": 1,
-    "fecha_creacion": 1,
-    "calificacion": 1,
-    "comentario": 1,
-    "estado": 1,
-    "respuesta_conductor.texto": 1
-}
+            "_id": 0,
+            "id_viaje": 1,
+            "conductor.nombre": 1,
+            "fecha_creacion": 1,
+            "calificacion": 1,
+            "comentario": 1,
+            "estado": 1,
+            "respuesta_conductor.texto": 1
         }
     ).sort("fecha_creacion", -1)
 
