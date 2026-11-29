@@ -15,7 +15,8 @@ from api.main import (
     responder_resena, 
     consultar_calificaciones_pasajero, 
     crear_calificacion_pasajero,
-    consultar_top_conductores
+    consultar_top_conductores,
+    consultar_evolucion_conductor
 )
 
 app = FastAPI()
@@ -115,6 +116,13 @@ app.add_api_route(
 app.add_api_route(
     "/resenas/consultas/top-conductores",
     consultar_top_conductores,
+    methods=["GET"],
+    dependencies=[Depends(verificar_clave_apex)],
+)
+
+app.add_api_route(
+    "/resenas/consultas/evolucion-conductor/{documento}",
+    consultar_evolucion_conductor,
     methods=["GET"],
     dependencies=[Depends(verificar_clave_apex)],
 )
