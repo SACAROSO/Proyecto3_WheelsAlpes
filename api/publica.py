@@ -11,6 +11,7 @@ from api.main import (
     consultar_resenas_pasajero,
     crear_resena,
     eliminar_resena,
+    eliminar_resena_por_conductor,
 )
 
 app = FastAPI()
@@ -77,5 +78,12 @@ app.add_api_route(
     "/resenas/conductores/{documento}/historial",
     consultar_historial_conductor,
     methods=["GET"],
+    dependencies=[Depends(verificar_clave_apex)],
+)
+
+app.add_api_route(
+    "/resenas/{id_viaje}/conductores/{documento_conductor}/pasajeros/{documento_pasajero}",
+    eliminar_resena_por_conductor,
+    methods=["DELETE"],
     dependencies=[Depends(verificar_clave_apex)],
 )
