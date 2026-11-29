@@ -12,7 +12,9 @@ from api.main import (
     crear_resena,
     eliminar_resena,
     eliminar_resena_por_conductor,
-    responder_resena
+    responder_resena, 
+    consultar_calificaciones_pasajero, 
+    crear_calificacion_pasajero
 )
 
 app = FastAPI()
@@ -94,4 +96,17 @@ app.add_api_route(
     responder_resena,
     methods=["PUT"],
     dependencies=[Depends(verificar_clave_apex)],
+)
+
+app.add_api_route(
+    "/resenas/calificaciones-pasajeros",
+    crear_calificacion_pasajero,
+    methods=["POST"],
+    dependencies=[Depends(verificar_clave_apex)],
+)
+
+app.add_api_route(
+    "/pasajeros/{documento}/calificaciones",
+    consultar_calificaciones_pasajero,
+    methods=["GET"],
 )

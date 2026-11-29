@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pymongo import MongoClient
+from pymongo.errors import DuplicateKeyError
 
 app = FastAPI()
 
@@ -39,7 +40,7 @@ class NuevaCalificacionPasajero(BaseModel):
     documento_conductor: str
     documento_pasajero: str
     calificacion: int = Field(ge=1, le=5)
-    comentario: str
+    comentario: str | None = Field(default=None, max_length=500)
 
 
 @app.get("/")
@@ -357,11 +358,77 @@ def crear_calificacion_pasajero(datos: NuevaCalificacionPasajero):
     }
 
 
-@app.get("/pasajeros/{documento}/calificaciones")
+def crear_calificacion_pasajero(datos: NuevaCalificacionPasajero):
+    recorrido = db["recorridos_completados"].find_one(
+        {
+            "id_viaje": datos.id_viaje,
+            "estado": "COMPLETADO",
+            "conductor.documento": datos.documento_conductor,
+            "pasajeros.documento": datos.documento_pasajero,
+        }
+    )
+
+    if recorrido is None:
+        raise HTTPException(
+            status_code=404,
+            detail="No existe un recorrido completado con este conductor y pasajero.",
+        )
+
+    pasajero = next(
+        participante
+        for participante in recorrido["pasajeros"]
+        if participante["documento"] == datos.documento_pasajero
+    )
+
+    calificaciones = db["calificaciones_pasajeros"]
+    mensaje_duplicado = "Este pasajero ya fue calificado en este viaje."
+
+    if calificaciones.find_one(
+        {
+            "id_viaje": datos.id_viaje,
+            "pasajero.documento": datos.documento_pasajero,
+        },
+        {"_id": 1},
+    ) is not None:
+        raise HTTPException(status_code=409, detail=mensaje_duplicado)
+
+    comentario = (datos.comentario or "").strip() or None
+
+    nueva_calificacion = {
+        "_id": f"{datos.id_viaje}:{datos.documento_pasajero}",
+        "id_viaje": datos.id_viaje,
+        "fecha_recorrido": recorrido["fecha_recorrido"],
+        "fecha_creacion": datetime.now(),
+        "conductor": {
+            "documento": recorrido["conductor"]["documento"],
+            "nombre": recorrido["conductor"]["nombre"],
+        },
+        "pasajero": pasajero,
+        "calificacion": datos.calificacion,
+        "comentario": comentario,
+        "estado": "PUBLICADA",
+    }
+
+    try:
+        calificaciones.insert_one(nueva_calificacion)
+    except DuplicateKeyError:
+        raise HTTPException(status_code=409, detail=mensaje_duplicado)
+
+    return {
+        "mensaje": "Pasajero calificado correctamente.",
+        "id_viaje": datos.id_viaje,
+    }
+
+
 def consultar_calificaciones_pasajero(documento: str):
     calificaciones = db["calificaciones_pasajeros"].find(
         {"pasajero.documento": documento, "estado": "PUBLICADA"},
-        {"_id": 0},
+        {
+            "_id": 0,
+            "calificacion": 1,
+            "comentario": 1,
+            "fecha_creacion": 1,
+        },
     ).sort("fecha_creacion", -1)
 
     return list(calificaciones)
