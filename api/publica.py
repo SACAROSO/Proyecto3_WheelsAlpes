@@ -4,7 +4,7 @@ from secrets import compare_digest
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import APIKeyHeader
 
-from api.main import actualizar_resena, consultar_resenas_conductor, crear_resena, consultar_resenas_pasajero
+from api.main import actualizar_resena, consultar_resenas_conductor, crear_resena, consultar_resenas_pasajero, eliminar_resena
 
 app = FastAPI()
 
@@ -56,5 +56,12 @@ app.add_api_route(
     "/resenas/pasajeros/{documento}",
     consultar_resenas_pasajero,
     methods=["GET"],
+    dependencies=[Depends(verificar_clave_apex)],
+)
+
+app.add_api_route(
+    "/resenas/{id_viaje}/pasajeros/{documento}",
+    eliminar_resena,
+    methods=["DELETE"],
     dependencies=[Depends(verificar_clave_apex)],
 )
