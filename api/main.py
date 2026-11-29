@@ -255,19 +255,31 @@ def eliminar_resena(id_viaje: int, documento: str):
 
     return {"mensaje": "Reseña eliminada correctamente", "id_viaje": id_viaje}
 
+def responder_resena(
+    id_viaje: int,
+    documento_conductor: str,
+    documento_pasajero: str,
+    datos: RespuestaConductor,
+):
+    texto = datos.texto.strip()
 
-@app.put("/resenas/{id_viaje}/conductores/{documento}/respuesta")
-def responder_resena(id_viaje: int, documento: str, datos: RespuestaConductor):
+    if not texto:
+        raise HTTPException(
+            status_code=422,
+            detail="La respuesta no puede estar vacía.",
+        )
+
     resultado = db["resenas_conductores"].update_one(
         {
             "id_viaje": id_viaje,
-            "conductor.documento": documento,
+            "conductor.documento": documento_conductor,
+            "pasajero.documento": documento_pasajero,
             "estado": "PUBLICADA",
         },
         {
             "$set": {
                 "respuesta_conductor": {
-                    "texto": datos.texto,
+                    "texto": texto,
                     "fecha": datetime.now(),
                 }
             }
@@ -277,11 +289,13 @@ def responder_resena(id_viaje: int, documento: str, datos: RespuestaConductor):
     if resultado.matched_count == 0:
         raise HTTPException(
             status_code=404,
-            detail="No se encontró una reseña publicada para este conductor",
+            detail="No se encontró una reseña publicada para responder.",
         )
 
-    return {"mensaje": "Respuesta registrada correctamente", "id_viaje": id_viaje}
-
+    return {
+        "mensaje": "Respuesta guardada correctamente.",
+        "id_viaje": id_viaje,
+    }
 
 @app.post("/calificaciones-pasajeros")
 def crear_calificacion_pasajero(datos: NuevaCalificacionPasajero):

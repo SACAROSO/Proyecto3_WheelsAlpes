@@ -12,6 +12,7 @@ from api.main import (
     crear_resena,
     eliminar_resena,
     eliminar_resena_por_conductor,
+    responder_resena
 )
 
 app = FastAPI()
@@ -85,5 +86,12 @@ app.add_api_route(
     "/resenas/{id_viaje}/conductores/{documento_conductor}/pasajeros/{documento_pasajero}",
     eliminar_resena_por_conductor,
     methods=["DELETE"],
+    dependencies=[Depends(verificar_clave_apex)],
+)
+
+app.add_api_route(
+    "/resenas/{id_viaje}/conductores/{documento_conductor}/pasajeros/{documento_pasajero}/respuesta",
+    responder_resena,
+    methods=["PUT"],
     dependencies=[Depends(verificar_clave_apex)],
 )
