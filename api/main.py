@@ -124,7 +124,16 @@ def consultar_resenas_pasajero(documento: str):
             "pasajero.documento": documento
         },
         {
-            "_id": 0
+            {
+    "_id": 0,
+    "id_viaje": 1,
+    "conductor.nombre": 1,
+    "fecha_creacion": 1,
+    "calificacion": 1,
+    "comentario": 1,
+    "estado": 1,
+    "respuesta_conductor.texto": 1
+}
         }
     ).sort("fecha_creacion", -1)
 
@@ -200,6 +209,13 @@ def actualizar_resena(
     documento: str,
     datos: ActualizarResena
 ):
+    comentario = datos.comentario.strip()
+
+    if not comentario:
+        raise HTTPException(
+        status_code=422,
+        detail="Escribe un comentario para guardar los cambios"
+    )
     resultado = db["resenas_conductores"].update_one(
         {
             "id_viaje": id_viaje,
