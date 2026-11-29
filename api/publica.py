@@ -4,7 +4,14 @@ from secrets import compare_digest
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import APIKeyHeader
 
-from api.main import actualizar_resena, consultar_resenas_conductor, crear_resena, consultar_resenas_pasajero, eliminar_resena
+from api.main import (
+    actualizar_resena,
+    consultar_historial_conductor,
+    consultar_resenas_conductor,
+    consultar_resenas_pasajero,
+    crear_resena,
+    eliminar_resena,
+)
 
 app = FastAPI()
 
@@ -19,7 +26,7 @@ def verificar_clave_apex(
     if not clave_configurada:
         raise HTTPException(
             status_code=503,
-            detail="La publicación de reseñas no está configurada",
+            detail="El acceso a la API de reseñas no está configurado",
         )
 
     if not clave_recibida or not compare_digest(
@@ -63,5 +70,12 @@ app.add_api_route(
     "/resenas/{id_viaje}/pasajeros/{documento}",
     eliminar_resena,
     methods=["DELETE"],
+    dependencies=[Depends(verificar_clave_apex)],
+)
+
+app.add_api_route(
+    "/resenas/conductores/{documento}/historial",
+    consultar_historial_conductor,
+    methods=["GET"],
     dependencies=[Depends(verificar_clave_apex)],
 )
