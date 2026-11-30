@@ -1,0 +1,105 @@
+{
+  "coleccion": "calificaciones_pasajeros",
+  "opciones": {
+    "validator": {
+      "$jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "id_viaje",
+          "fecha_recorrido",
+          "fecha_creacion",
+          "conductor",
+          "pasajero",
+          "calificacion",
+          "estado"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "id_viaje": {
+            "bsonType": "int"
+          },
+          "fecha_recorrido": {
+            "bsonType": "date"
+          },
+          "fecha_creacion": {
+            "bsonType": "date"
+          },
+          "fecha_actualizacion": {
+            "bsonType": "date"
+          },
+          "conductor": {
+            "bsonType": "object",
+            "required": [
+              "documento",
+              "nombre"
+            ],
+            "properties": {
+              "documento": {
+                "bsonType": "string"
+              },
+              "nombre": {
+                "bsonType": "string"
+              }
+            }
+          },
+          "pasajero": {
+            "bsonType": "object",
+            "required": [
+              "documento",
+              "nombre",
+              "universidad"
+            ],
+            "properties": {
+              "documento": {
+                "bsonType": "string"
+              },
+              "nombre": {
+                "bsonType": "string"
+              },
+              "universidad": {
+                "bsonType": "string"
+              }
+            }
+          },
+          "calificacion": {
+            "bsonType": "int",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comentario": {
+            "bsonType": "string",
+            "maxLength": 500
+          },
+          "estado": {
+            "bsonType": "string",
+            "enum": [
+              "PUBLICADA",
+              "ELIMINADA"
+            ]
+          }
+        }
+      }
+    },
+    "validationLevel": "strict",
+    "validationAction": "error"
+  },
+  "indices": [
+    {
+      "clave": {
+        "id_viaje": 1,
+        "pasajero.documento": 1
+      },
+      "opciones": {
+        "unique": true
+      }
+    },
+    {
+      "clave": {
+        "pasajero.documento": 1,
+        "fecha_creacion": -1
+      }
+    }
+  ]
+}

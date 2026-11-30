@@ -1,0 +1,92 @@
+{
+  "coleccion": "recorridos_completados",
+  "opciones": {
+    "validator": {
+      "$jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "id_viaje",
+          "fecha_recorrido",
+          "estado",
+          "placa",
+          "zona_origen",
+          "conductor",
+          "pasajeros"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "id_viaje": {
+            "bsonType": "int",
+            "description": "Identificador del viaje existente en Oracle"
+          },
+          "fecha_recorrido": {
+            "bsonType": "date"
+          },
+          "estado": {
+            "bsonType": "string",
+            "enum": [
+              "COMPLETADO"
+            ]
+          },
+          "placa": {
+            "bsonType": "string"
+          },
+          "zona_origen": {
+            "bsonType": "string"
+          },
+          "conductor": {
+            "bsonType": "object",
+            "required": [
+              "documento",
+              "nombre",
+              "universidad"
+            ],
+            "properties": {
+              "documento": {
+                "bsonType": "string"
+              },
+              "nombre": {
+                "bsonType": "string"
+              },
+              "universidad": {
+                "bsonType": "string"
+              }
+            }
+          },
+          "pasajeros": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "object",
+              "required": [
+                "documento",
+                "nombre"
+              ],
+              "properties": {
+                "documento": {
+                  "bsonType": "string"
+                },
+                "nombre": {
+                  "bsonType": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "validationLevel": "strict",
+    "validationAction": "error"
+  },
+  "indices": [
+    {
+      "clave": {
+        "id_viaje": 1
+      },
+      "opciones": {
+        "unique": true
+      }
+    }
+  ]
+}

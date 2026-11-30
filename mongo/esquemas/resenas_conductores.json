@@ -1,0 +1,163 @@
+{
+  "coleccion": "resenas_conductores",
+  "opciones": {
+    "validator": {
+      "$jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "id_viaje",
+          "fecha_recorrido",
+          "fecha_creacion",
+          "conductor",
+          "pasajero",
+          "zona_origen",
+          "calificacion",
+          "comentario",
+          "estado",
+          "utilidad"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "id_viaje": {
+            "bsonType": "int"
+          },
+          "fecha_recorrido": {
+            "bsonType": "date"
+          },
+          "fecha_creacion": {
+            "bsonType": "date"
+          },
+          "fecha_actualizacion": {
+            "bsonType": "date"
+          },
+          "conductor": {
+            "bsonType": "object",
+            "required": [
+              "documento",
+              "nombre",
+              "universidad"
+            ],
+            "properties": {
+              "documento": {
+                "bsonType": "string"
+              },
+              "nombre": {
+                "bsonType": "string"
+              },
+              "universidad": {
+                "bsonType": "string"
+              }
+            }
+          },
+          "pasajero": {
+            "bsonType": "object",
+            "required": [
+              "documento",
+              "nombre"
+            ],
+            "properties": {
+              "documento": {
+                "bsonType": "string"
+              },
+              "nombre": {
+                "bsonType": "string"
+              }
+            }
+          },
+          "zona_origen": {
+            "bsonType": "string"
+          },
+          "calificacion": {
+            "bsonType": "int",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comentario": {
+            "bsonType": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "estado": {
+            "bsonType": "string",
+            "enum": [
+              "PUBLICADA",
+              "ELIMINADA",
+              "DESTACADA"
+            ]
+          },
+          "utilidad": {
+            "bsonType": "int",
+            "minimum": 0
+          },
+          "respuesta_conductor": {
+            "bsonType": "object",
+            "required": [
+              "texto",
+              "fecha"
+            ],
+            "properties": {
+              "texto": {
+                "bsonType": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "fecha": {
+                "bsonType": "date"
+              }
+            }
+          },
+          "eliminacion": {
+            "bsonType": "object",
+            "required": [
+              "fecha",
+              "eliminado_por"
+            ],
+            "properties": {
+              "fecha": {
+                "bsonType": "date"
+              },
+              "eliminado_por": {
+                "bsonType": "string",
+                "enum": [
+                  "PASAJERO",
+                  "CONDUCTOR"
+                ]
+              },
+              "motivo": {
+                "bsonType": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "validationLevel": "strict",
+    "validationAction": "error"
+  },
+  "indices": [
+    {
+      "clave": {
+        "id_viaje": 1,
+        "pasajero.documento": 1
+      },
+      "opciones": {
+        "unique": true
+      }
+    },
+    {
+      "clave": {
+        "conductor.documento": 1,
+        "estado": 1,
+        "fecha_creacion": -1
+      }
+    },
+    {
+      "clave": {
+        "pasajero.documento": 1,
+        "fecha_creacion": -1
+      }
+    }
+  ]
+}

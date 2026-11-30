@@ -1,0 +1,239 @@
+{
+  "fuente": "Capturas de APEX app 16053 del 30 de noviembre de 2026. RFC2 incluye contraste con el historial para julio.",
+  "periodo_general": [
+    "2026-05-01",
+    "2026-11-30"
+  ],
+  "RFC1": {
+    "general": [
+      {
+        "posicion": 1,
+        "nombre_conductor": "Elena Reyes Lara",
+        "calificacion_promedio": 3.62,
+        "total_resenas": 8,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 2,
+        "nombre_conductor": "Mateo Prieto Arias",
+        "calificacion_promedio": 3.56,
+        "total_resenas": 9,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 3,
+        "nombre_conductor": "Gabriel Lara Franco",
+        "calificacion_promedio": 3.33,
+        "total_resenas": 12,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 4,
+        "nombre_conductor": "Elena Reyes Salas",
+        "calificacion_promedio": 3.33,
+        "total_resenas": 9,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 5,
+        "nombre_conductor": "Isabel Salas Franco",
+        "calificacion_promedio": 3.18,
+        "total_resenas": 11,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 6,
+        "nombre_conductor": "David Arias Lara",
+        "calificacion_promedio": 3.1,
+        "total_resenas": 10,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 7,
+        "nombre_conductor": "Nicolás Franco Cruz",
+        "calificacion_promedio": 3.1,
+        "total_resenas": 10,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 8,
+        "nombre_conductor": "Valentina Cruz Mora",
+        "calificacion_promedio": 3.0,
+        "total_resenas": 10,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 9,
+        "nombre_conductor": "Sara Ríos Prieto",
+        "calificacion_promedio": 3.0,
+        "total_resenas": 8,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 10,
+        "nombre_conductor": "Lucía Vera Arias",
+        "calificacion_promedio": 2.91,
+        "total_resenas": 11,
+        "viajes_completados": 6
+      }
+    ],
+    "Suba": [
+      {
+        "posicion": 1,
+        "nombre_conductor": "Elena Reyes Lara",
+        "calificacion_promedio": 3.62,
+        "total_resenas": 8,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 2,
+        "nombre_conductor": "David Arias Lara",
+        "calificacion_promedio": 3.1,
+        "total_resenas": 10,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 3,
+        "nombre_conductor": "Nicolás Franco Cruz",
+        "calificacion_promedio": 3.1,
+        "total_resenas": 10,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 4,
+        "nombre_conductor": "Sara Ríos Prieto",
+        "calificacion_promedio": 3.0,
+        "total_resenas": 8,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 5,
+        "nombre_conductor": "Lucía Vera Reyes",
+        "calificacion_promedio": 2.86,
+        "total_resenas": 7,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 6,
+        "nombre_conductor": "Isabel Salas Cruz",
+        "calificacion_promedio": 2.82,
+        "total_resenas": 11,
+        "viajes_completados": 6
+      },
+      {
+        "posicion": 7,
+        "nombre_conductor": "Tomás Mora Prieto",
+        "calificacion_promedio": 2.4,
+        "total_resenas": 10,
+        "viajes_completados": 6
+      }
+    ]
+  },
+  "RFC2": {
+    "conductor": "Lucía Vera Reyes",
+    "anio": 2026,
+    "meses_con_datos": {
+      "2026-05": 1,
+      "2026-06": 4,
+      "2026-07": 2.67,
+      "2026-08": 3,
+      "2026-10": 4
+    }
+  },
+  "RFC3": {
+    "universidad": "Universidad de los Andes",
+    "filas": [
+      {
+        "nombre_conductor": "Elena Reyes Lara",
+        "zona_origen": "Suba",
+        "calificacion_promedio": 3.62,
+        "total_resenas": 8,
+        "porcentaje_respuestas": 25,
+        "promedio_zonal": 2.97,
+        "por_debajo_promedio_zonal": false
+      },
+      {
+        "nombre_conductor": "Gabriel Lara Franco",
+        "zona_origen": "Chapinero",
+        "calificacion_promedio": 3.33,
+        "total_resenas": 12,
+        "porcentaje_respuestas": 25,
+        "promedio_zonal": 2.9,
+        "por_debajo_promedio_zonal": false
+      },
+      {
+        "nombre_conductor": "Isabel Salas Franco",
+        "zona_origen": "Chapinero",
+        "calificacion_promedio": 3.18,
+        "total_resenas": 11,
+        "porcentaje_respuestas": 36.36,
+        "promedio_zonal": 2.9,
+        "por_debajo_promedio_zonal": false
+      },
+      {
+        "nombre_conductor": "David Arias Lara",
+        "zona_origen": "Suba",
+        "calificacion_promedio": 3.1,
+        "total_resenas": 10,
+        "porcentaje_respuestas": 60,
+        "promedio_zonal": 2.97,
+        "por_debajo_promedio_zonal": false
+      },
+      {
+        "nombre_conductor": "Valentina Cruz Mora",
+        "zona_origen": "Usaquén",
+        "calificacion_promedio": 3.0,
+        "total_resenas": 10,
+        "porcentaje_respuestas": 40,
+        "promedio_zonal": 2.83,
+        "por_debajo_promedio_zonal": false
+      },
+      {
+        "nombre_conductor": "Nicolás Franco Mora",
+        "zona_origen": "Usaquén",
+        "calificacion_promedio": 2.89,
+        "total_resenas": 9,
+        "porcentaje_respuestas": 22.22,
+        "promedio_zonal": 2.83,
+        "por_debajo_promedio_zonal": false
+      },
+      {
+        "nombre_conductor": "Lucía Vera Reyes",
+        "zona_origen": "Suba",
+        "calificacion_promedio": 2.86,
+        "total_resenas": 7,
+        "porcentaje_respuestas": 28.57,
+        "promedio_zonal": 2.97,
+        "por_debajo_promedio_zonal": true
+      }
+    ]
+  },
+  "RFA1": {
+    "periodo_general": {
+      "promedio": 2.86,
+      "recibidas": 10,
+      "porcentaje_respuestas": 28.57,
+      "eliminadas": 3
+    },
+    "julio": {
+      "promedio": 2.67,
+      "recibidas": 3,
+      "porcentaje_respuestas": 0,
+      "eliminadas": 0
+    }
+  },
+  "RFA2": {
+    "periodo_general": {
+      "resenas_escritas": 4,
+      "promedio_otorgado": 3.75,
+      "con_respuesta": 2,
+      "promedio_recibido": 2
+    },
+    "octubre_noviembre": {
+      "resenas_escritas": 1,
+      "promedio_otorgado": 4,
+      "con_respuesta": 1,
+      "promedio_recibido": 4
+    }
+  }
+}
