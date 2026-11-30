@@ -1,5 +1,5 @@
 import os
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -41,6 +41,76 @@ class NuevaCalificacionPasajero(BaseModel):
     documento_pasajero: str
     calificacion: int = Field(ge=1, le=5)
     comentario: str | None = Field(default=None, max_length=500)
+
+
+class ParticipanteRecorrido(BaseModel):
+    documento: str = Field(min_length=1, max_length=20)
+    nombre: str = Field(min_length=1)
+    universidad: str = Field(min_length=1)
+
+
+class RecorridoCompletado(BaseModel):
+    id_viaje: int = Field(strict=True, ge=1, le=2_147_483_647)
+    fecha_recorrido: datetime
+    placa: str = Field(min_length=1)
+    zona_origen: str = Field(min_length=1)
+    conductor: ParticipanteRecorrido
+    pasajeros: list[ParticipanteRecorrido] = Field(min_length=1)
+
+
+def registrar_recorrido_completado(datos: RecorridoCompletado):
+    documentos_pasajeros = {pasajero.documento for pasajero in datos.pasajeros}
+    if (
+        datos.fecha_recorrido.utcoffset() is None
+        or datos.fecha_recorrido.microsecond != 0
+        or len(documentos_pasajeros) != len(datos.pasajeros)
+        or datos.conductor.documento in documentos_pasajeros
+    ):
+        raise HTTPException(422, "Revisa la fecha y los participantes del recorrido.")
+
+    fecha_utc = datos.fecha_recorrido.astimezone(timezone.utc)
+    recorrido = {
+        "id_viaje": datos.id_viaje,
+        "fecha_recorrido": fecha_utc,
+        "estado": "COMPLETADO",
+        "placa": datos.placa,
+        "zona_origen": datos.zona_origen,
+        "conductor": datos.conductor.model_dump(),
+        "pasajeros": [pasajero.model_dump() for pasajero in datos.pasajeros],
+    }
+    coleccion = db["recorridos_completados"]
+    filtro = {"id_viaje": datos.id_viaje}
+    try:
+        resultado = coleccion.update_one(filtro, {"$setOnInsert": recorrido}, upsert=True)
+    except DuplicateKeyError:
+        # Si otra petición insertó el mismo ID, validar el registro que ganó.
+        resultado = None
+
+    if resultado is not None and resultado.upserted_id is not None:
+        return {"id_viaje": datos.id_viaje, "insertado": True}
+
+    existente = coleccion.find_one(filtro)
+    if existente is None:
+        raise HTTPException(503, "No se pudo confirmar el recorrido. Vuelve a intentar.")
+
+    fecha_existente = existente["fecha_recorrido"]
+    if fecha_existente.tzinfo is None:
+        fecha_existente = fecha_existente.replace(tzinfo=timezone.utc)
+
+    if (
+        existente["estado"] != "COMPLETADO"
+        or existente["placa"] != datos.placa
+        or existente["zona_origen"] != datos.zona_origen
+        or fecha_existente != fecha_utc
+        or existente["conductor"]["documento"] != datos.conductor.documento
+        or {pasajero["documento"] for pasajero in existente["pasajeros"]}
+        != documentos_pasajeros
+    ):
+        raise HTTPException(409, "El recorrido guardado no coincide con Oracle.")
+
+    return {"id_viaje": datos.id_viaje, "insertado": False}
+
+
 
 
 @app.get("/")
@@ -196,7 +266,10 @@ def crear_resena(datos: NuevaResena):
         "utilidad": 0,
     }
 
-    db["resenas_conductores"].insert_one(nueva_resena)
+    try:
+        db["resenas_conductores"].insert_one(nueva_resena)
+    except DuplicateKeyError:
+        raise HTTPException(status_code=409, detail="El pasajero ya publicó una reseña para este viaje") from None
 
     return {
         "mensaje": "Reseña creada correctamente",
@@ -312,65 +385,6 @@ def crear_calificacion_pasajero(datos: NuevaCalificacionPasajero):
     if recorrido is None:
         raise HTTPException(
             status_code=404,
-            detail="No existe un recorrido completado con este conductor y pasajero",
-        )
-
-    calificacion_existente = db["calificaciones_pasajeros"].find_one(
-        {
-            "id_viaje": datos.id_viaje,
-            "pasajero.documento": datos.documento_pasajero,
-        }
-    )
-
-    if calificacion_existente is not None:
-        raise HTTPException(
-            status_code=409,
-            detail="El pasajero ya fue calificado en este viaje",
-        )
-
-    pasajero = None
-    for participante in recorrido["pasajeros"]:
-        if participante["documento"] == datos.documento_pasajero:
-            pasajero = participante
-            break
-
-    conductor = {
-        "documento": recorrido["conductor"]["documento"],
-        "nombre": recorrido["conductor"]["nombre"],
-    }
-
-    nueva_calificacion = {
-        "id_viaje": datos.id_viaje,
-        "fecha_recorrido": recorrido["fecha_recorrido"],
-        "fecha_creacion": datetime.now(),
-        "conductor": conductor,
-        "pasajero": pasajero,
-        "calificacion": datos.calificacion,
-        "comentario": datos.comentario,
-        "estado": "PUBLICADA",
-    }
-
-    db["calificaciones_pasajeros"].insert_one(nueva_calificacion)
-
-    return {
-        "mensaje": "Pasajero calificado correctamente",
-        "id_viaje": datos.id_viaje,
-    }
-
-
-def crear_calificacion_pasajero(datos: NuevaCalificacionPasajero):
-    recorrido = db["recorridos_completados"].find_one(
-        {
-            "id_viaje": datos.id_viaje,
-            "estado": "COMPLETADO",
-            "conductor.documento": datos.documento_conductor,
-            "pasajeros.documento": datos.documento_pasajero,
-        }
-    )
-
-    if recorrido is None:
-        raise HTTPException(
-            status_code=404,
             detail="No existe un recorrido completado con este conductor y pasajero.",
         )
 
@@ -395,7 +409,6 @@ def crear_calificacion_pasajero(datos: NuevaCalificacionPasajero):
     comentario = (datos.comentario or "").strip() or None
 
     nueva_calificacion = {
-        "_id": f"{datos.id_viaje}:{datos.documento_pasajero}",
         "id_viaje": datos.id_viaje,
         "fecha_recorrido": recorrido["fecha_recorrido"],
         "fecha_creacion": datetime.now(),
@@ -405,9 +418,10 @@ def crear_calificacion_pasajero(datos: NuevaCalificacionPasajero):
         },
         "pasajero": pasajero,
         "calificacion": datos.calificacion,
-        "comentario": comentario,
         "estado": "PUBLICADA",
     }
+    if comentario is not None:
+        nueva_calificacion["comentario"] = comentario
 
     try:
         calificaciones.insert_one(nueva_calificacion)

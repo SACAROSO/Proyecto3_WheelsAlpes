@@ -19,7 +19,8 @@ from api.main import (
     consultar_evolucion_conductor,
     consultar_conductores_por_universidad,
     consultar_reputacion_conductor,
-    consultar_reputacion_pasajero
+    consultar_reputacion_pasajero,
+    registrar_recorrido_completado
 )
 
 app = FastAPI()
@@ -148,5 +149,12 @@ app.add_api_route(
     "/resenas/analitica/pasajeros/{documento}/reputacion",
     consultar_reputacion_pasajero,
     methods=["GET"],
+    dependencies=[Depends(verificar_clave_apex)],
+)
+
+app.add_api_route(
+    "/resenas/recorridos-completados",
+    registrar_recorrido_completado,
+    methods=["PUT"],
     dependencies=[Depends(verificar_clave_apex)],
 )
