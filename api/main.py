@@ -691,13 +691,7 @@ def consultar_conductores_por_universidad(universidad: str):
         {
             "$addFields": {
                 "total_resenas": {"$size": "$resenas"},
-                "calificacion_promedio": {
-                    "$cond": [
-                        {"$gt": [{"$size": "$resenas"}, 0]},
-                        {"$avg": "$resenas.calificacion"},
-                        0,
-                    ]
-                },
+                "calificacion_promedio": {"$avg": "$resenas.calificacion"},
                 "resenas_respondidas": {
                     "$size": {
                         "$filter": {
@@ -713,7 +707,7 @@ def consultar_conductores_por_universidad(universidad: str):
                     }
                 },
                 "promedio_zonal": {
-                    "$ifNull": [{"$arrayElemAt": ["$promedio_zona.promedio", 0]}, 0]
+                    "$ifNull": [{"$arrayElemAt": ["$promedio_zona.promedio", 0]}, None]
                 },
             }
         },
@@ -745,7 +739,16 @@ def consultar_conductores_por_universidad(universidad: str):
                 },
                 "promedio_zonal": {"$round": ["$promedio_zonal", 2]},
                 "por_debajo_promedio_zonal": {
-                    "$lt": ["$calificacion_promedio", "$promedio_zonal"]
+                    "$cond": [
+                        {
+                            "$and": [
+                                {"$ne": ["$calificacion_promedio", None]},
+                                {"$ne": ["$promedio_zonal", None]},
+                            ]
+                        },
+                        {"$lt": ["$calificacion_promedio", "$promedio_zonal"]},
+                        None,
+                    ]
                 },
             }
         },
@@ -754,7 +757,6 @@ def consultar_conductores_por_universidad(universidad: str):
 
     resultados = db["recorridos_completados"].aggregate(consulta)
     return list(resultados)
-
 
 @app.get("/analitica/conductores/{documento}/reputacion")
 def consultar_reputacion_conductor(
